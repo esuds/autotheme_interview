@@ -4,6 +4,7 @@ import { scrape } from "./scrape.js";
 import { buildThemePrompt, mutatePrompt } from "./prompt.js";
 import { generateTheme, generateText } from "./gemini.js";
 import { renderStorefront } from "./render.js";
+import { score } from "./score.js";
 import type { Theme } from "./types.js";
 
 /**
@@ -30,6 +31,7 @@ import type { Theme } from "./types.js";
  *   generateText(prompt)                     → string  (text only — perfect for LLM-as-judge)
  *   mutatePrompt(currentPrompt, feedback)    → string  (LLM rewrites the prompt given feedback)
  *   renderStorefront(theme)                  → htmlString
+ *   score(theme, game)                       → ScoreReport  (YOU implement this in src/score.ts)
  */
 
 const games: string[] = JSON.parse(

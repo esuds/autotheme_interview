@@ -46,9 +46,16 @@ The helper surface you'll actually use:
 | `mutatePrompt` | `(currentPrompt, feedback: string[]) → string` | LLM rewrites the current prompt given your scorer's feedback. Sensible default; swap if you like. |
 | `renderStorefront` | `(theme) → string` | React SSR — returns a full HTML document. |
 
-Types: `Game`, `Theme` (in `src/types.ts`).
+Types: `Game`, `Theme`, `ScoreReport` (in `src/types.ts` and `src/score.ts`).
 
 Everything else is internal (the catalog, the mock store JSX, the JSON parsing, the system instructions to Gemini, the response schema). You don't need to touch any of it.
+
+## Where you write code
+
+- **`src/score.ts`** — implement the `score(theme, game) → ScoreReport` function (stub with TODO is there). This is half the exercise.
+- **`src/orchestrator.ts`** — implement the evolution loop in `main()`.
+
+You can add files if you want, but those two are where the design decisions live.
 
 The starter `buildThemePrompt` is **deliberately bare** — no constraints, just game info. Your loop will improve it.
 
