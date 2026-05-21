@@ -22,7 +22,7 @@ Pass through the icon URL as hero.imageUrl: ${game.iconUrl}`;
  *
  * This is a sensible default. Swap it out if you have something better.
  */
-export async function mutatePrompt(currentPrompt: string, feedback: string[]): Promise<string> {
+export async function rewritePrompt(currentPrompt: string, feedback: string[]): Promise<string> {
   const request = `You are optimizing a prompt for an image-conditioned theme generator.
 
 The generator takes this prompt (plus a game icon and screenshots) and returns a JSON theme. The theme is then validated by a scorer.

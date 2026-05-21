@@ -4,31 +4,23 @@ import type { Theme, Game } from "./types.js";
  * The shape your scoring function returns.
  *
  * The orchestrator uses `total` for the keep/discard decision.
- * `mutatePrompt` consumes `feedback` to rewrite the prompt.
- * Add more fields if you want them in your trace logs.
+ * `rewritePrompt` consumes `feedback` to rewrite the prompt.
  */
 export type ScoreReport = {
   total: number;        // 0–100, higher is better
-  feedback: string[];   // human-readable notes the prompt mutator will read
+  feedback: string[];   // human-readable notes the prompt rewriter will read
 };
 
 /**
  * Your scoring function.
  *
- * Mix hard validation + soft judgment as you see fit.
+ * A balanced scorer typically mixes two kinds of signal:
+ *   - hard checks  (deterministic — pass/fail validation of the theme JSON)
+ *   - soft judgment (LLM-as-judge — use generateText() to ask for a rating)
  *
- *   Hard checks (deterministic) could include:
- *     - colors are valid 6-digit hex
- *     - font URLs are real Google Fonts URLs that return 200
- *     - text/background contrast meets WCAG AA
- *     - tagline length is reasonable
- *     - hero image is set
+ * The mix, the weights, and what to actually check are up to you.
  *
- *   Soft judgment (LLM-as-judge):
- *     - call generateText() with the theme + game description and ask
- *       "does this theme fit the game's vibe? rate 1-10 with one sentence"
- *
- * Return the combined score (0–100) and a feedback list for the prompt mutator.
+ * Return the combined score (0–100) and a feedback list for the prompt rewriter.
  */
 export async function score(theme: Theme, game: Game): Promise<ScoreReport> {
   // TODO: implement

@@ -1,28 +1,17 @@
 # autotheme
 
-A spiritual port of [karpathy/autoresearch](https://github.com/karpathy/autoresearch), applied to Unity Webshop theming.
-
-In `autoresearch`, the researcher hands the agent a research objective. The agent rewrites `train.py`, the system trains a small model, scores it, and **keeps the rewrite if the metric improved or throws it away if it didn't**. After many cycles, `train.py` evolves toward better training code.
-
-**`autotheme`** runs the same loop. The thing being evolved is the **prompt**:
+Build a prompt-evolution loop that themes a webshop from an App Store game.
 
 ```
-game (icon + screenshots + metadata)
-       │
-       ▼
-┌──────────────────────────────────────────────┐
-│   prompt_t  ─►  Gemini  ─►  theme  ─►  score │
-│                                              │
-│                  if score > best:            │
-│                     keep prompt_t            │
-│                  else:                       │
-│                     discard, try again       │
-│                                              │
-│   prompt_{t+1} = mutate(prompt_best, feedback)│
-└──────────────────────────────────────────────┘
+prompt ─► Gemini ─► theme ─► score
+                                │
+                                ▼
+                       if score > best: keep
+                       else: discard, try again
+                                │
+                                ▼
+                   prompt ← rewritePrompt(prompt, feedback)
 ```
-
-The repo ships the **helpers** (scrape, render, Gemini SDK wrappers, a starter prompt). Your job is to write the **prompt-evolution loop**.
 
 ## Setup
 
@@ -33,52 +22,56 @@ npm test                   # sanity-checks the helpers
 npm start                  # runs your orchestrator (currently a stub)
 ```
 
-## What's already here
+## Where you write code
 
-The helper surface you'll actually use:
+- **`src/score.ts`** — implement `score(theme, game) → ScoreReport`. Half the exercise.
+- **`src/orchestrator.ts`** — implement the evolution loop in `main()`.
+
+Both files have a stub with TODOs. You can add more files if you want — those two are where the design decisions live.
+
+## Helpers you have
 
 | Helper | Signature | Notes |
 | --- | --- | --- |
 | `scrape` | `(url) → Game` | iTunes lookup; capped at icon + 3 screenshots so you don't think about it |
-| `buildThemePrompt` | `(game) → string` | The bare starter prompt — game name/genre/description only. Your loop evolves it. |
-| `generateTheme` | `(prompt, game) → Theme` | One Gemini Flash call — multimodal, JSON-mode, schema enforced internally. Returns a parsed `Theme`. |
-| `generateText` | `(prompt) → string` | Plain text Gemini call. Use it for LLM-as-judge in your scorer. |
-| `mutatePrompt` | `(currentPrompt, feedback: string[]) → string` | LLM rewrites the current prompt given your scorer's feedback. Sensible default; swap if you like. |
+| `buildThemePrompt` | `(game) → string` | The bare starter prompt — game info only. Your loop evolves it. |
+| `generateTheme` | `(prompt, game) → Theme` | One Gemini Flash call — multimodal + JSON internally. Returns a parsed `Theme`. |
+| `generateText` | `(prompt) → string` | Plain text Gemini call. Use it for an LLM-as-judge inside your scorer. |
+| `rewritePrompt` | `(currentPrompt, feedback: string[]) → string` | LLM rewrites the current prompt given your scorer's feedback. Sensible default; swap if you have a better idea. |
 | `renderStorefront` | `(theme) → string` | React SSR — returns a full HTML document. |
 
-Types: `Game`, `Theme`, `ScoreReport` (in `src/types.ts` and `src/score.ts`).
+Types: `Game`, `Theme`, `ScoreReport`.
 
-Everything else is internal (the catalog, the mock store JSX, the JSON parsing, the system instructions to Gemini, the response schema). You don't need to touch any of it.
-
-## Where you write code
-
-- **`src/score.ts`** — implement the `score(theme, game) → ScoreReport` function (stub with TODO is there). This is half the exercise.
-- **`src/orchestrator.ts`** — implement the evolution loop in `main()`.
-
-You can add files if you want, but those two are where the design decisions live.
-
-The starter `buildThemePrompt` is **deliberately bare** — no constraints, just game info. Your loop will improve it.
+Everything else is internal (catalog, mock store JSX, JSON parsing, system instructions, response schema). You don't need to touch it.
 
 ## Your assignment
 
-Scrape the single game in `games.json`, then run a prompt-evolution loop:
+For the single game in `games.json`:
 
-1. **Generate** a theme with the current prompt (start with `buildThemePrompt(game)`)
-2. **Render + score** it. The scoring function is yours to design.
-3. **Mutate** the prompt — ask an LLM to rewrite it given the scorer's feedback
-4. **Test** the mutated prompt — generate a new theme, render, score
-5. **Keep or discard**:
-   - if the new theme scored higher than the previous best, **keep** the mutated prompt as your new "current best"
-   - if not, **discard** it and try another mutation from the previous best
-6. Repeat until you hit an acceptance threshold or run out of iterations
-7. Write the best theme's HTML to `out/<game-slug>.html`
-8. Print the trace — at each iteration: which prompt was tried, what it scored, kept or discarded
+1. Generate a theme with `buildThemePrompt(game)` as the starting prompt.
+2. Score it. The scoring function is yours to design.
+3. Rewrite the prompt with `rewritePrompt(currentPrompt, feedback)`.
+4. Test the new prompt: generate a new theme, score it.
+5. **Keep or discard:**
+   - if the new theme scored higher than the previous best, keep the rewritten prompt as your new "best"
+   - if not, discard it and try another rewrite from the previous best
+6. Repeat until an acceptance threshold or N iterations.
+7. Write the best theme's HTML to `out/<slug>.html`.
+8. Print the trace — per iteration: prompt, score, kept vs discarded.
 
-You decide:
-- **The scoring function.** Mix hard validation (valid hex? Google Fonts URL? contrast? tagline length?) and soft judgment (use `geminiText` to ask "does this theme fit the game?"). The mix is the design.
-- **The acceptance criteria.** When do you stop?
-- **(Optional) the mutator.** A sensible default is already provided as `mutatePrompt(currentPrompt, feedback)`. Swap it out only if you have something better in mind.
+**You design:**
+- The scoring function (mix hard checks and soft judgment as you see fit)
+- The acceptance threshold
+- (Optional) a better `rewritePrompt` — the provided one is a sensible default
 
 **Time budget:** ~25 min of code. We'll spend the back half walking through what you built, what surprised you, and what you'd change.
 
-What we're listening for: how you structure the loop, how you define "good", what you choose not to build, and what you notice about the evolution behavior. There's no correct answer.
+What we're listening for: how you structure the loop, how you define "good", what you choose not to build, what you notice about the evolution behavior. There's no correct answer.
+
+---
+
+## Background (optional reading)
+
+This is a spiritual port of [karpathy/autoresearch](https://github.com/karpathy/autoresearch). In autoresearch, an agent rewrites `train.py`, the system trains a model, scores it, and **keeps the rewrite if the metric improved or throws it away if it didn't**. Over many cycles, `train.py` evolves toward better training code.
+
+In `autotheme` the thing being evolved is the **prompt**, the evaluator is your scorer, and the artifact is a themed webshop. Same shape of loop.
