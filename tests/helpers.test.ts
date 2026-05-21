@@ -22,18 +22,21 @@ const fakeTheme: Theme = {
 };
 
 describe("scrape", () => {
-  it("returns metadata + screenshots for Clash of Clans", async () => {
+  it("returns metadata + screenshots for Clash of Clans (from mock-games.json)", async () => {
     const game = await scrape("https://apps.apple.com/us/app/clash-of-clans/id529479190");
     expect(game.name).toContain("Clash");
     expect(game.iconUrl).toMatch(/^https?:\/\//);
-    expect(game.screenshotUrls.length).toBeGreaterThan(0);
-    expect(game.screenshotUrls.length).toBeLessThanOrEqual(3);
+    expect(game.screenshotUrls.length).toBe(3);
     expect(game.description.length).toBeGreaterThan(100);
     expect(game.genre).toBeTruthy();
-  }, 15_000);
+  });
 
   it("rejects URLs without an id", async () => {
     await expect(scrape("https://example.com/not-an-app-store-url")).rejects.toThrow();
+  });
+
+  it("rejects unknown app IDs with a helpful message listing known ones", async () => {
+    await expect(scrape("https://apps.apple.com/us/app/foo/id999999999")).rejects.toThrow(/Known IDs/);
   });
 });
 

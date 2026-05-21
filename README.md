@@ -33,7 +33,7 @@ Both files have a stub with TODOs. You can add more files if you want — those 
 
 | Helper | Signature | Notes |
 | --- | --- | --- |
-| `scrape` | `(url) → Game` | iTunes lookup; capped at icon + 3 screenshots so you don't think about it |
+| `scrape` | `(url) → Game` | Returns Game metadata for the URLs in `mock-games.json` (3 games bundled). Mock so the interview doesn't depend on the iTunes API being cooperative. |
 | `buildThemePrompt` | `(game) → string` | The bare starter prompt — game info only. Your loop evolves it. |
 | `generateTheme` | `(prompt, game) → Theme` | One Gemini Flash call — multimodal + JSON internally. Returns a parsed `Theme`. |
 | `generateText` | `(prompt) → string` | Plain text Gemini call. Use it for an LLM-as-judge inside your scorer. |
