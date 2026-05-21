@@ -44,6 +44,16 @@ Types: `Game`, `Theme`, `ScoreReport`.
 
 Everything else is internal (catalog, mock store JSX, JSON parsing, system instructions, response schema). You don't need to touch it.
 
+## Bundled games
+
+`mock-games.json` ships data for these. `games.json` lists them as inputs — start with the first (or any of them).
+
+| App ID | Game | URL |
+|---|---|---|
+| 529479190 | Clash of Clans | https://apps.apple.com/us/app/clash-of-clans/id529479190 |
+| 1351168404 | Among Us! | https://apps.apple.com/us/app/among-us/id1351168404 |
+| 506627515 | Hay Day | https://apps.apple.com/us/app/hay-day/id506627515 |
+
 ## Your assignment
 
 For the single game in `games.json`:
