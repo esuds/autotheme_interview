@@ -1,0 +1,15 @@
+Requirements
+1. Improve the scoring algorithm determine how the best score a good outcome
+    P0 - Should have a complete and working html webshop
+    P1 - Should look nice
+        - Proposed are two Scoring types, one being hard check so deterministic fail. The other one is a soft judgment as a judge could be used here.
+    P0 - Should match the theme/branding/colors of the game
+    P0 - Should be a funcitoning webshop
+    P0 - e2e tests for these
+    P0 - valid json should render a valid working page
+2. Build the orchestration loop
+    P0- Should be able to define a manual cutoff if score is not met after n iterations
+        - SHhould start with 10 iterations for a cutoff for MVP, can expand later
+    P0 - Should cut off the loop based on score
+    P0 - Should loop until either cutoff is met
+    P1-  Should propose improvmenets to the prompt along the way. This is tangetntial to the loop and for review in parallel
