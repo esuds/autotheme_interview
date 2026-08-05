@@ -1,0 +1,4 @@
+Open questions
+1. What's the best way to measure success for the scoring?
+2. Is there a limit On iterations for the loop do we want to implement a cutoff at some point
+3. What's the best way to measure the outcome of the generated HTML?
